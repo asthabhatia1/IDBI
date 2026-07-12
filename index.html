@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intentify AI - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 font-sans">
+
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-600 px-3 py-1.5 rounded-lg text-white font-bold tracking-wider">I</div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-white">INTENTIFY <span class="text-xs text-indigo-400 font-mono px-1.5 py-0.5 border border-indigo-500/30 rounded bg-indigo-500/10 ml-2">Retail Lending AI</span></h1>
+                <p class="text-xs text-slate-400">By Team Hack-o-vators</p>
+            </div>
+        </div>
+        <div class="text-xs text-slate-400 border border-slate-800 rounded-full px-3 py-1 bg-slate-950 font-mono">
+            System Operational • 100 Profiles Loaded
+        </div>
+    </header>
+
+    <main class="p-6 max-w-7xl mx-auto space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Total Evaluated</p>
+                    <h3 class="text-2xl font-bold mt-1 text-white">100 Customers</h3>
+                </div>
+                <i data-lucide="users" class="text-slate-500 w-8 h-8"></i>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">High Intent Leads</p>
+                    <h3 class="text-2xl font-bold mt-1 text-amber-400">65 Profiles</h3>
+                </div>
+                <i data-lucide="target" class="text-amber-500 w-8 h-8"></i>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-slate-400 font-medium uppercase tracking-wider">Projected Conversion</p>
+                    <h3 class="text-2xl font-bold mt-1 text-emerald-400">65.0%</h3>
+                </div>
+                <i data-lucide="trending-up" class="text-emerald-500 w-8 h-8"></i>
+            </div>
+            <div class="bg-indigo-950/40 p-4 rounded-xl border border-indigo-900/50 flex items-center justify-between">
+                <div>
+                    <p class="text-xs text-indigo-300 font-medium uppercase tracking-wider">Bank Target Met</p>
+                    <h3 class="text-2xl font-bold mt-1 text-indigo-400">Exceeds >30%</h3>
+                </div>
+                <i data-lucide="check-circle" class="text-indigo-400 w-8 h-8"></i>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <div class="lg:col-span-5 bg-slate-950 rounded-xl border border-slate-800 flex flex-col h-[550px]">
+                <div class="p-4 border-b border-slate-800">
+                    <h2 class="font-semibold text-white tracking-wide">Predictive Lead Pipeline</h2>
+                    <p class="text-xs text-slate-500 mt-1">Select a customer profile to view underwriting data</p>
+                </div>
+                <div class="overflow-y-auto flex-1 divide-y divide-slate-900" id="pipeline-list">
+                    </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-slate-950 rounded-xl border border-slate-800 p-6 flex flex-col justify-between h-[550px]" id="detail-pane">
+                </div>
+        </div>
+    </main>
+
+    <script>
+        const scoredLeads = [
+            { "id": "CUST_1001", "name": "Aarav Sharma", "intent": "Home Loan", "score": 94, "declared": 120000, "alt": 35000, "true_inc": 155000, "emi": 15000, "surplus": 88000, "tier": "GOLD" },
+            { "id": "CUST_1004", "name": "Priya Patel", "intent": "Auto Loan", "score": 88, "declared": 85000, "alt": 0, "true_inc": 85000, "emi": 8000, "surplus": 42000, "tier": "GOLD" },
+            { "id": "CUST_1007", "name": "Rohan Das", "intent": "Personal Loan", "score": 74, "declared": 95000, "alt": 15000, "true_inc": 110000, "emi": 22000, "surplus": 38000, "tier": "SILVER" },
+            { "id": "CUST_1012", "name": "Sneha Kulkarni", "intent": "Home Loan", "score": 22, "declared": 140000, "alt": 0, "true_inc": 140000, "emi": 45000, "surplus": 25000, "tier": "BRONZE" }
+        ];
+
+        let selectedIndex = 0;
+
+        function renderPipeline() {
+            const listContainer = document.getElementById('pipeline-list');
+            listContainer.innerHTML = '';
+            
+            scoredLeads.forEach((lead, idx) => {
+                const badgeColor = lead.tier === 'GOLD' ? 'bg-amber-100 text-amber-800 border-amber-300' : 
+                                  lead.tier === 'SILVER' ? 'bg-slate-100 text-slate-700 border-slate-300' : 
+                                  'bg-rose-50 text-rose-700 border-rose-200';
+                                  
+                const isActive = idx === selectedIndex ? 'bg-slate-900 border-l-4 border-indigo-500' : 'hover:bg-slate-900/50';
+                
+                listContainer.innerHTML += `
+                    <div onclick="selectLead(${idx})" class="p-4 cursor-pointer transition-all flex justify-between items-center ${isActive}">
+                        <div>
+                            <h4 class="font-medium text-slate-100 text-sm">${lead.name}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">${lead.intent} • Intent: <span class="text-indigo-400 font-semibold">${lead.score}%</span></p>
+                        </div>
+                        <span class="text-[10px] px-2.5 py-1 rounded-full font-semibold border ${badgeColor}">${lead.tier}</span>
+                    </div>
+                `;
+            });
+            renderDetails();
+        }
+
+        function renderDetails() {
+            const lead = scoredLeads[selectedIndex];
+            const dti = ((lead.emi / lead.true_inc) * 100).toFixed(1);
+            const dtiColor = dti > 40 ? 'text-rose-400' : 'text-emerald-400';
+            const dtiStatus = dti > 40 ? 'High Leverage' : 'Safe Margin';
+            const buttonDisabled = lead.tier === 'BRONZE' ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white';
+
+            const pane = document.getElementById('renderDetails');
+            document.getElementById('detail-pane').innerHTML = `
+                <div>
+                    <div class="flex justify-between items-start border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs font-mono text-indigo-400 tracking-wider font-semibold">${lead.id}</span>
+                            <h2 class="text-xl font-bold text-white mt-0.5">${lead.name}</h2>
+                            <p class="text-xs text-slate-400 mt-1">Identified Product Intent: <span class="text-slate-200 font-semibold">${lead.intent}</span></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-slate-400">Intent Propensity</p>
+                            <div class="text-3xl font-black text-indigo-400 font-mono mt-0.5">${lead.score}%</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-xl space-y-2">
+                            <h4 class="text-xs font-bold uppercase text-indigo-400 tracking-wider">Income Gap Verification</h4>
+                            <div class="text-xs space-y-1">
+                                <div class="flex justify-between"><span class="text-slate-400">Declared Salary:</span><span class="font-mono">₹${lead.declared.toLocaleString()}</span></div>
+                                <div class="flex justify-between"><span class="text-slate-400">Verified Rental:</span><span class="font-mono text-emerald-400">+₹${lead.alt.toLocaleString()}</span></div>
+                                <hr class="border-slate-800 my-1" />
+                                <div class="flex justify-between font-bold text-white"><span>True Income:</span><span class="font-mono">₹${lead.true_inc.toLocaleString()}</span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-xl space-y-2">
+                            <h4 class="text-xs font-bold uppercase text-indigo-400 tracking-wider">Repayment Headroom</h4>
+                            <div class="text-xs space-y-1">
+                                <div class="flex justify-between"><span class="text-slate-400">Running EMIs:</span><span class="font-mono text-rose-400">-₹${lead.emi.toLocaleString()}</span></div>
+                                <hr class="border-slate-800 my-1" />
+                                <div class="flex justify-between font-bold text-emerald-400"><span>Net Cash Surplus:</span><span class="font-mono">₹${lead.surplus.toLocaleString()}</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl mt-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="text-sm font-semibold text-white">Transaction-Verified DTI Ratio</h4>
+                            <p class="text-[11px] text-slate-400">Formula: (Running EMIs / True Income). Safe threshold limit is &lt;40%.</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xl font-bold font-mono ${dtiColor}">${dti}%</span>
+                            <p class="text-[9px] uppercase tracking-wider text-slate-500 font-bold mt-0.5">${dtiStatus}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-4 flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Offers adjust dynamically based on aggregate cash headroom.</span>
+                    <button onclick="alert('Pre-Approved campaign generated for ${lead.name}!')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all shadow-md ${buttonDisabled}">
+                        Trigger Pre-Approved Campaign
+                    </button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function selectLead(idx) {
+            selectedIndex = idx;
+            renderPipeline();
+        }
+
+        // Boot
+        renderPipeline();
+    </script>
+</body>
+</html>
