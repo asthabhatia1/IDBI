@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:vercel": "vite build --config vite.vercel.config.js",
     "lint": "oxlint",
     "preview": "vite preview"
   },

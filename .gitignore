@@ -20,6 +20,39 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# Build outputs
+frontend/dist/
+public/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Excel outputs (generated, not needed in repo)
+retail_loan_raw_dataset.xlsx
+*.egg-info/
+dist/
+build/
+.eggs/
+venv/
+env/
+.env
+*.log
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
 # Vite / Build artifacts
 frontend/dist/
 
